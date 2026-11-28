@@ -344,7 +344,7 @@ public class GenericMethodCRUD {
                 ps.setObject(i + 1, valeurs.get(i));
             }
             int rows = ps.executeUpdate();
-            // System.out.println("[CRUD] update → " + rows + " ligne(s) mise(s) à jour dans " + table + " (id=" + id + ")");
+            System.out.println("[CRUD] update → " + rows + " ligne(s) mise(s) à jour dans " + table + " (id=" + id + ")");
         }
     }
 
@@ -361,7 +361,7 @@ public class GenericMethodCRUD {
 
             ps.setInt(1, id);
             int rows = ps.executeUpdate();
-            // System.out.println("[CRUD] delete → " + rows + " ligne(s) supprimée(s) dans " + table + " (id=" + id + ")");
+            System.out.println("[CRUD] delete → " + rows + " ligne(s) supprimée(s) dans " + table + " (id=" + id + ")");
         }
     }
 

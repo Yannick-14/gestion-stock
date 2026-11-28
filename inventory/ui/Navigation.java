@@ -1,5 +1,6 @@
 package inventory.ui;
 
+import inventory.ui.screen.AgenceScreen;
 import inventory.ui.screen.ArticleScreen;
 import inventory.ui.screen.HomeScreen;
 import inventory.ui.screen.LoginScreen;
@@ -37,6 +38,8 @@ public class Navigation extends JPanel {
 
         // ── Barre latérale ──────────────────────────────────────────────────
         JPanel sidebar = buildSidebar();
+        JPanel header = buildHeaderBar();
+        add(header, BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
 
         // ── Zone de contenu principale ──────────────────────────────────────
@@ -83,6 +86,30 @@ public class Navigation extends JPanel {
         showScreen(wrapper);
     }
 
+    private JPanel buildHeaderBar() {
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.X_AXIS));
+        header.setBackground(new Color(20, 40, 65));
+        header.setPreferredSize(new Dimension(0, 50));
+
+        JLabel logo = new JLabel("Gestion Stock");
+        logo.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        logo.setForeground(Color.WHITE);
+        logo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        logo.setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
+        header.add(logo);
+
+        Button agence = navigationButtonHeader("Agence");
+
+        agence.addActionListener(e -> {
+            showScreen(new AgenceScreen());
+        });
+
+        header.add(agence);
+        header.add(Box.createVerticalStrut(4));
+
+        return header;
+    }
     // ── Construction de la sidebar ────────────────────────────────────────────
 
     private JPanel buildSidebar() {
@@ -93,15 +120,15 @@ public class Navigation extends JPanel {
         sidebar.setBorder(BorderFactory.createEmptyBorder(16, 0, 16, 0));
 
         // Logo / titre appli
-        JLabel logo = new JLabel("Gestion Stock");
-        logo.setFont(new Font("Segoe UI", Font.BOLD, 17));
-        logo.setForeground(Color.WHITE);
-        logo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        logo.setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
-        sidebar.add(logo);
+        // JLabel logo = new JLabel("Gestion Stock");
+        // logo.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        // logo.setForeground(Color.WHITE);
+        // logo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // logo.setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
+        // sidebar.add(logo);
 
-        sidebar.add(new JSeparator());
-        sidebar.add(Box.createVerticalStrut(10));
+        // sidebar.add(new JSeparator());
+        // sidebar.add(Box.createVerticalStrut(10));
 
         // Entrées de navigation
         btnHome = createNavButton("Accueil");
@@ -166,6 +193,18 @@ public class Navigation extends JPanel {
         btn.setPreferredSize(new Dimension(220, 44));
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
+        btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        btn.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 10));
+        btn.setBackground(new Color(30, 40, 65));
+        return btn;
+    }
+
+    private Button navigationButtonHeader(String text) {
+        Button btn = new Button(text, Button.Style.SECONDARY);
+        btn.setMaximumSize(new Dimension(220, 44));
+        btn.setPreferredSize(new Dimension(220, 44));
+        btn.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        btn.setHorizontalAlignment(SwingConstants.RIGHT);
         btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         btn.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 10));
         btn.setBackground(new Color(30, 40, 65));
