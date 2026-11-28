@@ -21,7 +21,7 @@ import inventory.feature.repository.dao.GenericMethodCRUD;
  * Pour créer un nouvel écran, il suffit d'hériter de cette classe :
  * public class MyScreen extends AbstractFormScreen<MyModel> { ... }
  */
-public abstract class AbstractFormScreen<T> extends JPanel {
+public abstract class AbstractFormScreen<T> extends Screen {
 
     /**
      * Représente une action (bouton) dans le formulaire.
@@ -30,9 +30,8 @@ public abstract class AbstractFormScreen<T> extends JPanel {
 
     protected Form<T> form;
     protected JPanel actionPanel;
-    protected String title;
     protected List<FormAction> additionalActions;
-    protected T modelInstance; // Garder une référence à l'instance du modèle
+    protected T modelInstance;
     protected final GenericMethodCRUD crud = new GenericMethodCRUD();
 
     /**
@@ -40,7 +39,7 @@ public abstract class AbstractFormScreen<T> extends JPanel {
      * Initialise l'interface avec les boutons par défaut (Réinitialiser, Enregistrer).
      */
     public AbstractFormScreen(String title, T modelInstance) {
-        this.title = title;
+        super(title);
         this.modelInstance = modelInstance;
         this.form = new Form<>(modelInstance);
         this.additionalActions = new ArrayList<>();
@@ -191,18 +190,11 @@ public abstract class AbstractFormScreen<T> extends JPanel {
 
     /**
      * Construit l'interface graphique commune.
+     * Le titre est déjà géré par Screen (NORTH) — ici on construit seulement
+     * le formulaire + les boutons dans contentPanel (CENTER).
      */
     private void initializeUI() {
-        setLayout(new BorderLayout());
-        setBackground(new Color(245, 247, 252));
-
-        // 1. Titre de la page
-        JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        lblTitle.setBorder(BorderFactory.createEmptyBorder(16, 20, 12, 20));
-        add(lblTitle, BorderLayout.NORTH);
-
-        // 2. Zone de contenu (Formulaire + Boutons)
+        // Zone de contenu (Formulaire + Boutons)
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setBorder(BorderFactory.createEmptyBorder(16, 30, 20, 30));
@@ -212,7 +204,7 @@ public abstract class AbstractFormScreen<T> extends JPanel {
         content.add(form);
         content.add(Box.createVerticalStrut(20));
 
-        // Zone des boutons d'action (CENTRÉS par défaut)
+        // Zone des boutons d'action (centrés par défaut)
         actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         actionPanel.setOpaque(false);
         content.add(actionPanel);
@@ -224,7 +216,7 @@ public abstract class AbstractFormScreen<T> extends JPanel {
         scrollPane.getViewport().setOpaque(false);
         scrollPane.getVerticalScrollBar().setUnitIncrement(12);
 
-        add(scrollPane, BorderLayout.CENTER);
+        contentPanel.add(scrollPane, BorderLayout.CENTER);
     }
 
     /**

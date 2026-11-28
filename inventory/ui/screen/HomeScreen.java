@@ -26,7 +26,7 @@ import java.util.List;
  * Écran d'accueil : affiche la liste des articles et la liste des mouvements de stock.
  * Utilise PanelList générique avec des filtres configurés.
  */
-public class HomeScreen extends JPanel {
+public class HomeScreen extends Screen {
 
     private final GenericMethodCRUD crud = new GenericMethodCRUD();
     private final StockManager stockManager = new StockManager();
@@ -36,14 +36,7 @@ public class HomeScreen extends JPanel {
     private FieldDate globalDateFilter;
 
     public HomeScreen() {
-        setLayout(new BorderLayout());
-        setBackground(new Color(245, 247, 252));
-
-        // Titre
-        JLabel lblTitle = new JLabel("Tableau de bord");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        lblTitle.setBorder(BorderFactory.createEmptyBorder(16, 20, 12, 20));
-        add(lblTitle, BorderLayout.NORTH);
+        super("Tableau de bord");
 
         // Panneau divisé verticalement
         JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
@@ -62,7 +55,7 @@ public class HomeScreen extends JPanel {
         mainContent.add(headerContainer, BorderLayout.NORTH);
         mainContent.add(split, BorderLayout.CENTER);
 
-        add(mainContent, BorderLayout.CENTER);
+        contentPanel.add(mainContent, BorderLayout.CENTER);
     }
 
     private JPanel headerContainer;

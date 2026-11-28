@@ -12,29 +12,31 @@ import java.awt.*;
  *   NORTH  → Sous-menu horizontal (boutons de droite vers gauche)
  *   CENTER → Contenu de la section active
  */
-public class AgenceScreen extends JPanel {
+public class AgenceScreen extends Screen {
 
     private JPanel contentArea;
     private Button activeMenuBtn;
 
     public AgenceScreen() {
-        setLayout(new BorderLayout());
-        setBackground(new Color(245, 247, 252));
+        super(null); // pas de titre en NORTH — le sous-menu joue ce rôle
 
-        // Sous-menu en haut
-        add(buildSubMenu(), BorderLayout.NORTH);
+        // Sous-menu au-dessus du contenu
+        JPanel subMenu = buildSubMenu();
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setOpaque(false);
+        wrapper.add(subMenu, BorderLayout.NORTH);
 
-        // Zone de contenu
         contentArea = new JPanel(new BorderLayout());
         contentArea.setBackground(new Color(245, 247, 252));
-        add(contentArea, BorderLayout.CENTER);
+        wrapper.add(contentArea, BorderLayout.CENTER);
+
+        contentPanel.add(wrapper, BorderLayout.CENTER);
 
         // Section par défaut
         showSection("Organisation");
     }
 
     // ── Sous-menu ─────────────────────────────────────────────────────────────
-    //   Boutons alignés de droite vers gauche dans la barre.
 
     private JPanel buildSubMenu() {
         JPanel menu = new JPanel();
@@ -43,17 +45,14 @@ public class AgenceScreen extends JPanel {
         menu.setPreferredSize(new Dimension(0, 44));
         menu.setBorder(BorderFactory.createEmptyBorder(4, 20, 4, 20));
 
-        // Titre de section à gauche
         JLabel sectionLabel = new JLabel("Agences & Organisation");
         sectionLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         sectionLabel.setForeground(Color.WHITE);
         sectionLabel.setAlignmentY(Component.CENTER_ALIGNMENT);
         menu.add(sectionLabel);
 
-        // Poussoir : boutons de droite vers gauche
         menu.add(Box.createHorizontalGlue());
 
-        // Boutons sous-menu (de droite vers gauche : dernier ajouté = à droite)
         Button btnOrganisation = Button.navHeader("Organisation");
         Button btnAgences      = Button.navHeader("Agences");
         Button btnUtilisateurs = Button.navHeader("Utilisateurs");
@@ -62,16 +61,13 @@ public class AgenceScreen extends JPanel {
         btnAgences.addActionListener(e      -> { setMenuActive(btnAgences);      showSection("Agences"); });
         btnUtilisateurs.addActionListener(e -> { setMenuActive(btnUtilisateurs); showSection("Utilisateurs"); });
 
-        // Ordre d'ajout : gauche → droite (dernier = plus à droite)
         menu.add(btnOrganisation);
         menu.add(Box.createHorizontalStrut(8));
         menu.add(btnAgences);
         menu.add(Box.createHorizontalStrut(8));
         menu.add(btnUtilisateurs);
 
-        // Activer le premier par défaut
         setMenuActive(btnOrganisation);
-
         return menu;
     }
 
@@ -93,12 +89,8 @@ public class AgenceScreen extends JPanel {
         contentArea.repaint();
     }
 
-    // ── Utilitaires ───────────────────────────────────────────────────────────
-
     private void setMenuActive(Button btn) {
-        if (activeMenuBtn != null) {
-            activeMenuBtn.setBackground(Button.COLOR_HEADER_BG);
-        }
+        if (activeMenuBtn != null) activeMenuBtn.setBackground(Button.COLOR_HEADER_BG);
         activeMenuBtn = btn;
         btn.setBackground(Button.COLOR_ACTIVE_BG);
     }
