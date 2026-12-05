@@ -24,7 +24,7 @@ public class Session {
         currentUser = null;
     }
 
-    public int getUserId() {
+    public int getCurrentUserId() {
         return currentUser != null ? currentUser.getId() : -1;
     }
 }
