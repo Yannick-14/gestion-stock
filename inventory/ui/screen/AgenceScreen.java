@@ -54,11 +54,11 @@ public class AgenceScreen extends Screen {
         menu.add(Box.createHorizontalGlue());
 
         Button btnOrganisation = Button.navHeader("Organisation");
-        Button btnAgences      = Button.navHeader("Agences");
+        Button btnAgences = Button.navHeader("Agences");
         Button btnUtilisateurs = Button.navHeader("Utilisateurs");
 
         btnOrganisation.addActionListener(e -> { setMenuActive(btnOrganisation); showSection("Organisation"); });
-        btnAgences.addActionListener(e      -> { setMenuActive(btnAgences);      showSection("Agences"); });
+        btnAgences.addActionListener(e -> { setMenuActive(btnAgences); showSection("Agences"); });
         btnUtilisateurs.addActionListener(e -> { setMenuActive(btnUtilisateurs); showSection("Utilisateurs"); });
 
         menu.add(btnOrganisation);
@@ -79,10 +79,28 @@ public class AgenceScreen extends Screen {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
 
-        JLabel lbl = new JLabel(section);
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        lbl.setForeground(new Color(30, 40, 65));
-        panel.add(lbl);
+        try {
+            OrganizationScreen orgScreen;
+            switch (section) {
+                case "Organisation":
+                    orgScreen = new OrganizationScreen("insert"); 
+                    break;
+            
+                default:
+                    JLabel lbl = new JLabel(section);
+                    lbl.setFont(new Font("Segoe UI", Font.BOLD, 22));
+                    lbl.setForeground(new Color(30, 40, 65));
+                    panel.add(lbl, BorderLayout.CENTER);
+
+                    contentArea.add(panel, BorderLayout.CENTER);
+                    contentArea.revalidate();
+                    contentArea.repaint();
+                    return;
+            }
+            panel.add(orgScreen, BorderLayout.CENTER);
+        } catch (Exception e) {
+            System.err.println(e);
+        }
 
         contentArea.add(panel, BorderLayout.CENTER);
         contentArea.revalidate();
