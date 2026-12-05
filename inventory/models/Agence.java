@@ -3,6 +3,7 @@ package inventory.models;
 import java.sql.Timestamp;
 
 import inventory.feature.annotation.FormIgnore;
+import inventory.feature.annotation.FormLabel;
 import inventory.utils.Time;
 
 public class Agence {
@@ -10,8 +11,10 @@ public class Agence {
     private int id;
     private String nameAgence, location, description;
 
+    @FormLabel("Liste des utilisateurs")
     private Users ownerUser;
     private Organization ownerOrganization;
+    @FormLabel("Date de création de l'agence")
     private Timestamp createdAgence;
     @FormIgnore
     private Timestamp createdAt;
