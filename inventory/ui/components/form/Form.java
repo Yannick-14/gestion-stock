@@ -8,6 +8,7 @@ import inventory.feature.repository.dao.GenericMethodCRUD;
 import javax.swing.*;
 
 import java.lang.reflect.Field;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Consumer;
 import inventory.feature.annotation.FormIgnore;
@@ -57,11 +58,11 @@ public class Form<T> extends JPanel {
         
         for (Field field : declaredFields) {
             String fieldName = field.getName();
+            String fieldLabel = formatLabel(fieldName);
             if (field.isAnnotationPresent(FormLabel.class)) {
                 FormLabel annotationLabel = field.getAnnotation(FormLabel.class);
-                fieldName = annotationLabel.value();
+                fieldLabel = annotationLabel.value();
             }
-            String fieldLabel = formatLabel(fieldName);
             
             if (shouldIgnoreField(field)) {
                 continue;
@@ -174,7 +175,7 @@ public class Form<T> extends JPanel {
                 try {
                     Field field = modelClass.getDeclaredField(fieldName);
                     field.setAccessible(true);
-                    
+
                     // Convertir la valeur selon le type du champ
                     Object convertedValue = convertValue(value, field.getType());
                     field.set(targetInstance, convertedValue);
@@ -183,6 +184,7 @@ public class Form<T> extends JPanel {
                     System.err.println("[Form] Champ non trouvé : " + fieldName);
                 } catch (IllegalArgumentException e) {
                     System.err.println("[Form] Erreur de conversion pour le champ " + fieldName + " : " + e.getMessage());
+                    throw new IllegalArgumentException("[Form] Erreur de conversion pour le champ " + fieldName + " : " + e.getMessage());
                 }
             }
         }
@@ -235,7 +237,7 @@ public class Form<T> extends JPanel {
             } else if (targetType == String.class) {
                 return stringValue;
             } else if (targetType == java.sql.Timestamp.class) {
-                return java.sql.Timestamp.valueOf(stringValue);
+                return java.sql.Timestamp.valueOf(LocalDate.parse(stringValue).atStartOfDay());
             } else if (targetType == java.util.Date.class) {
                 return java.sql.Date.valueOf(stringValue);
             }

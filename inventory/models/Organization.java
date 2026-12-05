@@ -2,15 +2,24 @@ package inventory.models;
 
 import java.sql.Timestamp;
 
+import inventory.feature.annotation.FieldDisplayIgnore;
 import inventory.feature.annotation.FormIgnore;
+import inventory.feature.annotation.FormLabel;
 import inventory.utils.Time;
+import inventory.feature.applicationService.Session;
 
 public class Organization {
     @FormIgnore
+    @FieldDisplayIgnore 
     private int id;
-    private String nameOrganization, location, description;
+    @FormLabel("Nom de l'organisation")
+    private String nameOrganization;
+    @FormLabel("Adresse")
+    private String location;
+    private String description;
 
     private Users ownerUser;
+    @FormLabel("Date de fondation de l'organisation")
     private Timestamp createdOrganization;
     @FormIgnore
     private Timestamp createdAt;
@@ -31,11 +40,19 @@ public class Organization {
     public Timestamp getCreatedAt() { return createdAt; }
 
     public Organization() {}
-    public Organization(String name, String location, String Description, Users owner, Timestamp createdOrganization) {
+    public Organization(String name, String location, String Description, Users owner, Timestamp createdOrganization) throws Exception {
         this.setNameOrganization(name);
         this.setLocation(location);
         this.setDescription(Description);
-        this.setOwnerUser(owner);
+        if (owner == null) {
+            this.setOwnerUser(new Session().getCurrentUser());
+        }
+        if (owner == null && new Session().getCurrentUser() == null) {
+            throw new Exception("Il faut vous connecter à un compte");
+        }
+        else {
+            this.setOwnerUser(owner);
+        }
         this.setCreatedOrganization(createdOrganization);
         this.setCreatedAt(new Time().getCurrentDate());
     }

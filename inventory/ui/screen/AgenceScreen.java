@@ -83,9 +83,9 @@ public class AgenceScreen extends Screen {
             OrganizationScreen orgScreen;
             switch (section) {
                 case "Organisation":
-                    orgScreen = new OrganizationScreen("insert"); 
+                    orgScreen = new OrganizationScreen(); 
                     break;
-            
+
                 default:
                     JLabel lbl = new JLabel(section);
                     lbl.setFont(new Font("Segoe UI", Font.BOLD, 22));
