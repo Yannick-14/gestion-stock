@@ -1,4 +1,6 @@
 package inventory.ui.components.fields;
+import inventory.ui.components.button.Button;
+import inventory.ui.components.button.Button.Style;
 
 import javax.swing.*;
 import javax.swing.border.CompoundBorder;
@@ -56,6 +58,10 @@ public class FieldInput extends JPanel {
         add(textField);
 
         // Marge sous le champ
+        if (passwordMode) {
+            Button visible = new Button("Afficher", Style.SECONDARY);
+            add(visible);
+        }
         setBorder(BorderFactory.createEmptyBorder(0, 0, 12, 0));
     }
 

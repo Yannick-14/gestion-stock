@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
 import java.util.*;
 import java.util.function.Consumer;
 import inventory.feature.annotation.FormIgnore;
+import inventory.feature.annotation.FormLabel;
 
 /**
  * Formulaire générique ULTRA-DYNAMIQUE avec support Enums, Collections et validations.
@@ -56,6 +57,10 @@ public class Form<T> extends JPanel {
         
         for (Field field : declaredFields) {
             String fieldName = field.getName();
+            if (field.isAnnotationPresent(FormLabel.class)) {
+                FormLabel annotationLabel = field.getAnnotation(FormLabel.class);
+                fieldName = annotationLabel.value();
+            }
             String fieldLabel = formatLabel(fieldName);
             
             if (shouldIgnoreField(field)) {
