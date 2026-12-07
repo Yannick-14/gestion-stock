@@ -48,7 +48,7 @@ public class MigrationMain {
 
     private static void seedReferenceData() throws Exception {
         GenericMethodCRUD crud = new GenericMethodCRUD();
-        
+
         // Types de mouvement de base
         if (crud.findAllData(new TypeStockMovement()).isEmpty()) {
             System.out.println("  → Insertion des types de mouvement par défaut...");

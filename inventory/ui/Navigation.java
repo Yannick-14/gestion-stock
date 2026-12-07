@@ -1,6 +1,6 @@
 package inventory.ui;
 
-import inventory.ui.screen.AgenceScreen;
+import inventory.ui.screen.ImplentationScreen;
 import inventory.ui.screen.ArticleScreen;
 import inventory.ui.screen.HomeScreen;
 import inventory.ui.screen.LoginScreen;
@@ -98,7 +98,7 @@ public class Navigation extends JPanel {
 
         // Boutons de droite vers gauche (dernier ajouté = le plus à droite)
         Button btnAgence = Button.navHeader("Agence");
-        btnAgence.addActionListener(e -> showScreen(new AgenceScreen()));
+        btnAgence.addActionListener(e -> showScreen(new ImplentationScreen()));
         header.add(btnAgence);
         header.add(Box.createHorizontalStrut(8));
 

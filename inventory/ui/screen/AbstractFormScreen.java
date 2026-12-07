@@ -30,6 +30,7 @@ public abstract class AbstractFormScreen<T> extends Screen {
 
     protected Form<T> form;
     protected JPanel actionPanel;
+    protected JScrollPane formScrollPane;
     protected List<FormAction> additionalActions;
     protected T modelInstance;
     protected final GenericMethodCRUD crud = new GenericMethodCRUD();
@@ -73,6 +74,9 @@ public abstract class AbstractFormScreen<T> extends Screen {
  
             // Réinitialiser le formulaire
             resetForm();
+
+            // Hook post-enregistrement pour les sous-classes
+            afterSave(saved);
  
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this,
@@ -210,13 +214,13 @@ public abstract class AbstractFormScreen<T> extends Screen {
         content.add(actionPanel);
 
         // Rendre le tout scrollable si nécessaire
-        JScrollPane scrollPane = new JScrollPane(content);
-        scrollPane.setBorder(null);
-        scrollPane.setOpaque(false);
-        scrollPane.getViewport().setOpaque(false);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(12);
+        formScrollPane = new JScrollPane(content);
+        formScrollPane.setBorder(null);
+        formScrollPane.setOpaque(false);
+        formScrollPane.getViewport().setOpaque(false);
+        formScrollPane.getVerticalScrollBar().setUnitIncrement(12);
 
-        contentPanel.add(scrollPane, BorderLayout.CENTER);
+        contentPanel.add(formScrollPane, BorderLayout.CENTER);
     }
 
     /**
@@ -239,4 +243,6 @@ public abstract class AbstractFormScreen<T> extends Screen {
     public Form<T> getForm() {
         return form;
     }
+
+    protected void afterSave(T saved) {}
 }

@@ -46,4 +46,9 @@ public class Agence {
         this.setCreatedAgence(createdAgence);
         this.setCreatedAt(new Time().getCurrentDate());
     }
+
+    @Override
+    public String toString() {
+        return nameAgence != null ? nameAgence : "";
+    }
 }

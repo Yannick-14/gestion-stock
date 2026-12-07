@@ -250,8 +250,7 @@ public class Form<T> extends JPanel {
     }
 
     private boolean shouldIgnoreField(Field field) {
-        return field.getName().equals("serialVersionUID") 
-            || field.isAnnotationPresent(FormIgnore.class);
+        return field.getName().equals("serialVersionUID") || field.isAnnotationPresent(FormIgnore.class);
     }
 
     private String formatLabel(String fieldName) {

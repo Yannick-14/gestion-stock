@@ -9,7 +9,7 @@ import inventory.models.Organization;
 public class OrganizationRepository extends GenericMethodDAO<Organization> {
     public Organization getCurrentOrganization() {
         List<Organization> result = findWithFilter(new Organization(), "WHERE id_owner_user= '"+ new Session().getCurrentUserId() +"' ORDER BY id" );
-        if (result.isEmpty() || result == null) {
+        if (result == null || result.isEmpty()) {
             return null;
         }
         return result.get(0);

@@ -129,6 +129,18 @@
                     </execution>
                 </executions>
             </plugin>
+
+            <!-- MIGRATION DATA -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>inventory.MigrationMain</mainClass>
+                    <addClasspath>true</addClasspath>
+                    <classpathPrefix>lib/</classpathPrefix>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

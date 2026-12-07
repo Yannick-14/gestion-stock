@@ -56,4 +56,9 @@ public class Organization {
         this.setCreatedOrganization(createdOrganization);
         this.setCreatedAt(new Time().getCurrentDate());
     }
+
+    @Override
+    public String toString() {
+        return nameOrganization != null ? nameOrganization : "";
+    }
 }

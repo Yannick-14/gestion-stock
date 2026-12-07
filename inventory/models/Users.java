@@ -63,4 +63,9 @@ public class Users {
             throw new Exception(e.getMessage());
         }
     }
+
+    @Override
+    public String toString() {
+        return name != null && !name.isBlank() ? name : (email != null ? email : "");
+    }
 }

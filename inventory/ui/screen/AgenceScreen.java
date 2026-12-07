@@ -1,115 +1,138 @@
 package inventory.ui.screen;
 
+import inventory.feature.applicationService.Session;
+import inventory.feature.repository.repositories.OrganizationRepository;
+import inventory.models.Agence;
+import inventory.models.Organization;
+import inventory.models.Users;
 import inventory.ui.components.button.Button;
+import inventory.ui.components.button.Button.Style;
+import inventory.ui.components.fields.FieldSelect;
+import inventory.ui.components.table.PanelList;
+import inventory.ui.components.table.TableFilter;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 
-/**
- * Écran de gestion des agences et de l'organisation.
- *
- * Layout :
- *   NORTH  → Sous-menu horizontal (boutons de droite vers gauche)
- *   CENTER → Contenu de la section active
- */
-public class AgenceScreen extends Screen {
+public class AgenceScreen extends AbstractFormScreen<Agence> {
 
-    private JPanel contentArea;
-    private Button activeMenuBtn;
+    private final Session session = new Session();
+    private final OrganizationRepository organizationRepository = new OrganizationRepository();
 
-    public AgenceScreen() {
-        super(null); // pas de titre en NORTH — le sous-menu joue ce rôle
+    private JPanel listViewPanel;
+    private PanelList<Agence> agencesList;
 
-        // Sous-menu au-dessus du contenu
-        JPanel subMenu = buildSubMenu();
-        JPanel wrapper = new JPanel(new BorderLayout());
-        wrapper.setOpaque(false);
-        wrapper.add(subMenu, BorderLayout.NORTH);
+    public AgenceScreen() throws Exception {
+        super("Gestion des agences", new Agence());
 
-        contentArea = new JPanel(new BorderLayout());
-        contentArea.setBackground(new Color(245, 247, 252));
-        wrapper.add(contentArea, BorderLayout.CENTER);
+        // Bouton Annuler sur le formulaire pour retourner vers la page liste
+        setActions(List.of(
+            new FormAction("Annuler", Button.Style.SECONDARY, e -> goBack())
+        ));
 
-        contentPanel.add(wrapper, BorderLayout.CENTER);
-
-        // Section par défaut
-        showSection("Organisation");
+        intializeUI();
     }
 
-    // ── Sous-menu ─────────────────────────────────────────────────────────────
-
-    private JPanel buildSubMenu() {
-        JPanel menu = new JPanel();
-        menu.setLayout(new BoxLayout(menu, BoxLayout.X_AXIS));
-        menu.setBackground(Button.COLOR_HEADER_BG);
-        menu.setPreferredSize(new Dimension(0, 44));
-        menu.setBorder(BorderFactory.createEmptyBorder(4, 20, 4, 20));
-
-        JLabel sectionLabel = new JLabel("Agences & Organisation");
-        sectionLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        sectionLabel.setForeground(Color.WHITE);
-        sectionLabel.setAlignmentY(Component.CENTER_ALIGNMENT);
-        menu.add(sectionLabel);
-
-        menu.add(Box.createHorizontalGlue());
-
-        Button btnOrganisation = Button.navHeader("Organisation");
-        Button btnAgences = Button.navHeader("Agences");
-        Button btnUtilisateurs = Button.navHeader("Utilisateurs");
-
-        btnOrganisation.addActionListener(e -> { setMenuActive(btnOrganisation); showSection("Organisation"); });
-        btnAgences.addActionListener(e -> { setMenuActive(btnAgences); showSection("Agences"); });
-        btnUtilisateurs.addActionListener(e -> { setMenuActive(btnUtilisateurs); showSection("Utilisateurs"); });
-
-        menu.add(btnOrganisation);
-        menu.add(Box.createHorizontalStrut(8));
-        menu.add(btnAgences);
-        menu.add(Box.createHorizontalStrut(8));
-        menu.add(btnUtilisateurs);
-
-        setMenuActive(btnOrganisation);
-        return menu;
+    public void intializeUI() throws Exception {
+        buildListView();
+        showListView();
     }
 
-    // ── Sections ──────────────────────────────────────────────────────────────
+    private void buildListView() {
+        listViewPanel = new JPanel(new BorderLayout(0, 12));
+        listViewPanel.setOpaque(false);
+        listViewPanel.setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
 
-    private void showSection(String section) {
-        contentArea.removeAll();
+        // Barre d'action en haut : bouton d'ajout d'agence
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        topBar.setOpaque(false);
 
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setOpaque(false);
+        Button btnAddAgence = new Button("+ Ajouter une agence", Style.PRIMARY);
+        btnAddAgence.addActionListener(e -> buildFormAddAgence());
+        topBar.add(btnAddAgence);
 
+        listViewPanel.add(topBar, BorderLayout.NORTH);
+
+        // Tableau de la liste des agences
+        List<TableFilter> filters = List.of(
+            new TableFilter("nameAgence", "Nom"),
+            new TableFilter("location", "Adresse")
+        );
+        agencesList = new PanelList<>(new Agence(), loadAgences(), filters);
+        listViewPanel.add(agencesList, BorderLayout.CENTER);
+    }
+
+    public void buildFormAddAgence() {
+        resetForm();
+        preselectDefaults();
+        contentPanel.removeAll();
+        contentPanel.add(formScrollPane, BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void goBack() {
+        resetForm();
+        showListView();
+    }
+
+    private void showListView() {
+        refreshAgencesList();
+        contentPanel.removeAll();
+        contentPanel.add(listViewPanel, BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void refreshAgencesList() {
+        if (agencesList != null) {
+            agencesList.setData(loadAgences());
+        }
+    }
+
+    private List<Agence> loadAgences() {
         try {
-            OrganizationScreen orgScreen;
-            switch (section) {
-                case "Organisation":
-                    orgScreen = new OrganizationScreen(); 
-                    break;
-
-                default:
-                    JLabel lbl = new JLabel(section);
-                    lbl.setFont(new Font("Segoe UI", Font.BOLD, 22));
-                    lbl.setForeground(new Color(30, 40, 65));
-                    panel.add(lbl, BorderLayout.CENTER);
-
-                    contentArea.add(panel, BorderLayout.CENTER);
-                    contentArea.revalidate();
-                    contentArea.repaint();
-                    return;
-            }
-            panel.add(orgScreen, BorderLayout.CENTER);
+            List<Agence> list = crud.findAllData(new Agence());
+            if (list == null) return new ArrayList<>();
+            // Afficher les agences les plus récemment ajoutées en haut de la liste
+            list.sort((a, b) -> Integer.compare(b.getId(), a.getId()));
+            return list;
         } catch (Exception e) {
-            System.err.println(e);
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    private void preselectDefaults() {
+        if (session.isLoggedIn()) {
+            int currentUserId = session.getCurrentUserId();
+            selectInField("ownerUser", item -> item instanceof Users u && u.getId() == currentUserId);
         }
 
-        contentArea.add(panel, BorderLayout.CENTER);
-        contentArea.revalidate();
-        contentArea.repaint();
+        Organization currentOrg = organizationRepository.getCurrentOrganization();
+        if (currentOrg != null) {
+            selectInField("ownerOrganization", item -> item instanceof Organization o && o.getId() == currentOrg.getId());
+        }
     }
 
-    private void setMenuActive(Button btn) {
-        if (activeMenuBtn != null) activeMenuBtn.setBackground(Button.COLOR_HEADER_BG);
-        activeMenuBtn = btn;
-        btn.setBackground(Button.COLOR_ACTIVE_BG);
+    private void selectInField(String fieldName, Predicate<Object> matcher) {
+        JPanel comp = form.getFieldComponent(fieldName);
+        if (comp instanceof FieldSelect<?> select) {
+            JComboBox<?> combo = select.getComboBox();
+            for (int i = 0; i < combo.getItemCount(); i++) {
+                if (matcher.test(combo.getItemAt(i))) {
+                    combo.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void afterSave(Agence saved) {
+        showListView();
     }
 }
