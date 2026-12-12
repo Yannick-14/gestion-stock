@@ -13,6 +13,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import inventory.feature.annotation.FormIgnore;
 import inventory.feature.annotation.FormLabel;
+import inventory.utils.FieldConstraints;
 
 /**
  * Formulaire générique ULTRA-DYNAMIQUE avec support Enums, Collections et validations.
@@ -20,6 +21,7 @@ import inventory.feature.annotation.FormLabel;
 public class Form<T> extends JPanel {
     private final Class<T> modelClass;
     private final GenericMethodCRUD crud;
+    private final FieldConstraints fieldConstraints = new FieldConstraints();
 
     T instance;
     private final Map<String, JPanel> fields = new LinkedHashMap<>();
@@ -30,10 +32,10 @@ public class Form<T> extends JPanel {
         this.modelClass = modelClass;
         this.crud = new GenericMethodCRUD();
         this.instance = instance;
-        
+
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setOpaque(false);
-        
+
         buildForm();
     }
 
@@ -46,10 +48,10 @@ public class Form<T> extends JPanel {
         } catch (Exception e) {
             throw new RuntimeException("Impossible de créer une instance de " + modelClass.getName(), e);
         }
-        
+
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setOpaque(false);
-        
+
         buildForm();
     }
 
@@ -78,6 +80,8 @@ public class Form<T> extends JPanel {
 
     private JPanel createField(Field field, String label) {
         Class<?> fieldType = field.getType();
+        boolean isTextarea = fieldConstraints.boolFieldTextarea(field);
+        int textareaHeight = fieldConstraints.getFieldTextareaHeight(field);
 
         if (isEnumType(fieldType)) {
             Enum<?>[] enumValues = (Enum<?>[]) fieldType.getEnumConstants();
@@ -85,9 +89,10 @@ public class Form<T> extends JPanel {
             for (Enum<?> e : enumValues) {
                 enumNames.add(e.name());
             }
-            return new FieldSelect<>(label, enumNames);
+            FieldSelect<String> select = new FieldSelect<>(label, enumNames);
+            return applyTextareaOption(select, isTextarea, textareaHeight);
         }
-        
+
         if (isCollectionType(fieldType)) {
             // Pour une simple démo, ignorer les collections
             System.out.println("[Form] Collection non supportée : " + fieldType.getSimpleName());
@@ -97,17 +102,44 @@ public class Form<T> extends JPanel {
         if (isCustomObject(fieldType)) {
             List<?> items = loadDataForType(fieldType);
             if (!items.isEmpty()) {
-                return new FieldSelect<>(label, items);
+                FieldSelect<?> select = new FieldSelect<>(label, items);
+                return applyTextareaOption(select, isTextarea, textareaHeight);
             }
         }
 
         if (isDateType(fieldType)) {
-            return new FieldDate(label);
+            FieldDate fieldDate = new FieldDate(label);
+            return applyTextareaOption(fieldDate, isTextarea, textareaHeight);
         }
 
         // Types primitifs et String
         boolean isPasswordField = field.getName().toLowerCase().contains("password");
-        return new FieldInput(label, isPasswordField);
+        return new FieldInput(label, isPasswordField, isTextarea, textareaHeight);
+    }
+
+    /**
+     * Applique l'augmentation de hauteur avec scroll à tout type de champ annoté @FieldTextarea.
+     */
+    private JPanel applyTextareaOption(JPanel fieldPanel, boolean isTextarea, int height) {
+        if (!isTextarea || fieldPanel == null) {
+            return fieldPanel;
+        }
+        if (fieldPanel instanceof FieldSelect<?> select) {
+            select.enableScrollHeight(height);
+            return select;
+        }
+        if (fieldPanel instanceof FieldDate fieldDate) {
+            fieldDate.enableScrollHeight(height);
+            return fieldDate;
+        }
+        if (fieldPanel instanceof FieldInput) {
+            return fieldPanel;
+        }
+        JPanel wrapper = new JPanel();
+        wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
+        wrapper.setOpaque(false);
+        wrapper.add(FieldInput.wrapWithScroll(fieldPanel, height));
+        return wrapper;
     }
 
     private boolean isEnumType(Class<?> type) {

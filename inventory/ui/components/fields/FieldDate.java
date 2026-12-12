@@ -62,4 +62,14 @@ public class FieldDate extends JPanel {
     public DatePicker getDatePicker() {
         return datePicker;
     }
+
+    /** Augmente la hauteur et ajoute une option de défilement (utilisé pour @FieldTextarea). */
+    public void enableScrollHeight(int height) {
+        int h = Math.max(height, 60);
+        remove(datePicker);
+        datePicker.setPreferredSize(new Dimension(350, h));
+        add(FieldInput.wrapWithScroll(datePicker, h));
+        revalidate();
+        repaint();
+    }
 }

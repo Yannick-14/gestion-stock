@@ -3,6 +3,7 @@ package inventory.models;
 import java.sql.Timestamp;
 
 import inventory.feature.annotation.FieldDisplayIgnore;
+import inventory.feature.annotation.FieldTextarea;
 import inventory.feature.annotation.FormIgnore;
 import inventory.feature.annotation.FormLabel;
 import inventory.utils.Time;
@@ -16,6 +17,7 @@ public class Organization {
     private String nameOrganization;
     @FormLabel("Adresse")
     private String location;
+    @FieldTextarea
     private String description;
 
     private Users ownerUser;
