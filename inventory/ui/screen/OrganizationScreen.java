@@ -6,6 +6,7 @@ import inventory.models.Organization;
 import inventory.models.Users;
 import inventory.ui.components.details.DetailsPanel;
 import inventory.ui.components.fields.FieldSelect;
+import inventory.ui.components.screen.ErrorNotFoundUser;
 
 import javax.swing.*;
 import java.awt.*;
@@ -29,6 +30,17 @@ public class OrganizationScreen extends AbstractFormScreen<Organization> {
      * affiche la carte d'information si une organisation existe, sinon le formulaire.
      */
     public void reloadScreen() {
+        if (!session.isLoggedIn()) {
+            contentPanel.removeAll();
+            ErrorNotFoundUser errorScreen = new ErrorNotFoundUser(
+                "Connectez-vous à un compte pour accéder à la configuration de votre organisation."
+            );
+            contentPanel.add(errorScreen, BorderLayout.CENTER);
+            contentPanel.revalidate();
+            contentPanel.repaint();
+            return;
+        }
+
         Organization currentOrganization = organizationRepository.getCurrentOrganization();
         if (currentOrganization == null) {
             this.currentMethod = "insert";

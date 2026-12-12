@@ -7,7 +7,9 @@ import inventory.models.Organization;
 import inventory.models.Users;
 import inventory.ui.components.button.Button;
 import inventory.ui.components.button.Button.Style;
+import inventory.ui.components.details.DetailsPanel;
 import inventory.ui.components.fields.FieldSelect;
+import inventory.ui.components.screen.ErrorNotFoundUser;
 import inventory.ui.components.table.PanelList;
 import inventory.ui.components.table.TableFilter;
 
@@ -28,7 +30,6 @@ public class AgenceScreen extends AbstractFormScreen<Agence> {
     public AgenceScreen() throws Exception {
         super("Gestion des agences", new Agence());
 
-        // Bouton Annuler sur le formulaire pour retourner vers la page liste
         setActions(List.of(
             new FormAction("Annuler", Button.Style.SECONDARY, e -> goBack())
         ));
@@ -46,6 +47,15 @@ public class AgenceScreen extends AbstractFormScreen<Agence> {
         listViewPanel.setOpaque(false);
         listViewPanel.setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
 
+        if (!session.isLoggedIn()) {
+            ErrorNotFoundUser errorScreen = new ErrorNotFoundUser(
+                "Connectez-vous à un compte pour accéder à la gestion des agences."
+            );
+            listViewPanel.add(errorScreen, BorderLayout.CENTER);
+            agencesList = null;
+            return;
+        }
+
         // Barre d'action en haut : bouton d'ajout d'agence
         JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         topBar.setOpaque(false);
@@ -56,13 +66,54 @@ public class AgenceScreen extends AbstractFormScreen<Agence> {
 
         listViewPanel.add(topBar, BorderLayout.NORTH);
 
-        // Tableau de la liste des agences
         List<TableFilter> filters = List.of(
             new TableFilter("nameAgence", "Nom"),
             new TableFilter("location", "Adresse")
         );
         agencesList = new PanelList<>(new Agence(), loadAgences(), filters);
+        agencesList.setOnRowDoubleClick(agence -> showDetailsAgence(agence));
         listViewPanel.add(agencesList, BorderLayout.CENTER);
+    }
+
+    public void showDetailsAgence(Object item) {
+        if (item == null) return;
+
+        String title;
+        JPanel detailsPanel;
+
+        if (item instanceof Agence agence) {
+            title = "Détails de l'agence"
+                + (agence.getNameAgence() != null && !agence.getNameAgence().isBlank()
+                    ? " : " + agence.getNameAgence()
+                    : "");
+            detailsPanel = new DetailsPanel<>(title, agence);
+        } else if (item instanceof Organization org) {
+            title = "Détails de l'organisation"
+                + (org.getNameOrganization() != null && !org.getNameOrganization().isBlank()
+                    ? " : " + org.getNameOrganization()
+                    : "");
+            detailsPanel = new DetailsPanel<>(title, org);
+        } else {
+            return;
+        }
+
+        JPanel detailContainer = new JPanel(new BorderLayout(0, 12));
+        detailContainer.setOpaque(false);
+
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 8));
+        topBar.setOpaque(false);
+
+        Button btnBack = new Button("← Retour à la liste", Style.SECONDARY);
+        btnBack.addActionListener(e -> goBack());
+        topBar.add(btnBack);
+
+        detailContainer.add(topBar, BorderLayout.NORTH);
+        detailContainer.add(detailsPanel, BorderLayout.CENTER);
+
+        contentPanel.removeAll();
+        contentPanel.add(detailContainer, BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
     }
 
     public void buildFormAddAgence() {
@@ -80,7 +131,11 @@ public class AgenceScreen extends AbstractFormScreen<Agence> {
     }
 
     private void showListView() {
-        refreshAgencesList();
+        if (!session.isLoggedIn() || agencesList == null) {
+            buildListView();
+        } else {
+            refreshAgencesList();
+        }
         contentPanel.removeAll();
         contentPanel.add(listViewPanel, BorderLayout.CENTER);
         contentPanel.revalidate();
