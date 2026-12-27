@@ -120,4 +120,15 @@ public class FieldSelect<T> extends JPanel {
     public JComboBox<T> getComboBox() {
         return comboBox;
     }
+
+    /** Augmente la hauteur et ajoute une option de défilement (utilisé pour @FieldTextarea). */
+    public void enableScrollHeight(int height) {
+        int h = Math.max(height, 60);
+        remove(comboBox);
+        comboBox.setPreferredSize(new Dimension(350, h));
+        comboBox.setMaximumSize(new Dimension(400, h));
+        add(FieldInput.wrapWithScroll(comboBox, h));
+        revalidate();
+        repaint();
+    }
 }

@@ -32,6 +32,16 @@ Connectez-vous à PostgreSQL et créez la base :
 CREATE DATABASE inventory;
 ```
 
+### MAVEN dépendances
+Installation des dépendances
+```powershell
+.\mvnw.cmd dependency:resolve
+```
+
+```powershell
+.\mvnw.cmd dependency:go-offline
+```
+
 ### 3. Compiler le projet
 
 ```powershell

@@ -8,9 +8,12 @@ import inventory.feature.repository.dao.GenericMethodCRUD;
 import javax.swing.*;
 
 import java.lang.reflect.Field;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Consumer;
 import inventory.feature.annotation.FormIgnore;
+import inventory.feature.annotation.FormLabel;
+import inventory.utils.FieldConstraints;
 
 /**
  * Formulaire générique ULTRA-DYNAMIQUE avec support Enums, Collections et validations.
@@ -18,6 +21,7 @@ import inventory.feature.annotation.FormIgnore;
 public class Form<T> extends JPanel {
     private final Class<T> modelClass;
     private final GenericMethodCRUD crud;
+    private final FieldConstraints fieldConstraints = new FieldConstraints();
 
     T instance;
     private final Map<String, JPanel> fields = new LinkedHashMap<>();
@@ -28,10 +32,10 @@ public class Form<T> extends JPanel {
         this.modelClass = modelClass;
         this.crud = new GenericMethodCRUD();
         this.instance = instance;
-        
+
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setOpaque(false);
-        
+
         buildForm();
     }
 
@@ -44,10 +48,10 @@ public class Form<T> extends JPanel {
         } catch (Exception e) {
             throw new RuntimeException("Impossible de créer une instance de " + modelClass.getName(), e);
         }
-        
+
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setOpaque(false);
-        
+
         buildForm();
     }
 
@@ -57,6 +61,10 @@ public class Form<T> extends JPanel {
         for (Field field : declaredFields) {
             String fieldName = field.getName();
             String fieldLabel = formatLabel(fieldName);
+            if (field.isAnnotationPresent(FormLabel.class)) {
+                FormLabel annotationLabel = field.getAnnotation(FormLabel.class);
+                fieldLabel = annotationLabel.value();
+            }
             
             if (shouldIgnoreField(field)) {
                 continue;
@@ -72,6 +80,8 @@ public class Form<T> extends JPanel {
 
     private JPanel createField(Field field, String label) {
         Class<?> fieldType = field.getType();
+        boolean isTextarea = fieldConstraints.boolFieldTextarea(field);
+        int textareaHeight = fieldConstraints.getFieldTextareaHeight(field);
 
         if (isEnumType(fieldType)) {
             Enum<?>[] enumValues = (Enum<?>[]) fieldType.getEnumConstants();
@@ -79,9 +89,10 @@ public class Form<T> extends JPanel {
             for (Enum<?> e : enumValues) {
                 enumNames.add(e.name());
             }
-            return new FieldSelect<>(label, enumNames);
+            FieldSelect<String> select = new FieldSelect<>(label, enumNames);
+            return applyTextareaOption(select, isTextarea, textareaHeight);
         }
-        
+
         if (isCollectionType(fieldType)) {
             // Pour une simple démo, ignorer les collections
             System.out.println("[Form] Collection non supportée : " + fieldType.getSimpleName());
@@ -91,16 +102,44 @@ public class Form<T> extends JPanel {
         if (isCustomObject(fieldType)) {
             List<?> items = loadDataForType(fieldType);
             if (!items.isEmpty()) {
-                return new FieldSelect<>(label, items);
+                FieldSelect<?> select = new FieldSelect<>(label, items);
+                return applyTextareaOption(select, isTextarea, textareaHeight);
             }
         }
 
         if (isDateType(fieldType)) {
-            return new FieldDate(label);
+            FieldDate fieldDate = new FieldDate(label);
+            return applyTextareaOption(fieldDate, isTextarea, textareaHeight);
         }
 
         // Types primitifs et String
-        return new FieldInput(label);
+        boolean isPasswordField = field.getName().toLowerCase().contains("password");
+        return new FieldInput(label, isPasswordField, isTextarea, textareaHeight);
+    }
+
+    /**
+     * Applique l'augmentation de hauteur avec scroll à tout type de champ annoté @FieldTextarea.
+     */
+    private JPanel applyTextareaOption(JPanel fieldPanel, boolean isTextarea, int height) {
+        if (!isTextarea || fieldPanel == null) {
+            return fieldPanel;
+        }
+        if (fieldPanel instanceof FieldSelect<?> select) {
+            select.enableScrollHeight(height);
+            return select;
+        }
+        if (fieldPanel instanceof FieldDate fieldDate) {
+            fieldDate.enableScrollHeight(height);
+            return fieldDate;
+        }
+        if (fieldPanel instanceof FieldInput) {
+            return fieldPanel;
+        }
+        JPanel wrapper = new JPanel();
+        wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
+        wrapper.setOpaque(false);
+        wrapper.add(FieldInput.wrapWithScroll(fieldPanel, height));
+        return wrapper;
     }
 
     private boolean isEnumType(Class<?> type) {
@@ -168,7 +207,7 @@ public class Form<T> extends JPanel {
                 try {
                     Field field = modelClass.getDeclaredField(fieldName);
                     field.setAccessible(true);
-                    
+
                     // Convertir la valeur selon le type du champ
                     Object convertedValue = convertValue(value, field.getType());
                     field.set(targetInstance, convertedValue);
@@ -177,6 +216,7 @@ public class Form<T> extends JPanel {
                     System.err.println("[Form] Champ non trouvé : " + fieldName);
                 } catch (IllegalArgumentException e) {
                     System.err.println("[Form] Erreur de conversion pour le champ " + fieldName + " : " + e.getMessage());
+                    throw new IllegalArgumentException("[Form] Erreur de conversion pour le champ " + fieldName + " : " + e.getMessage());
                 }
             }
         }
@@ -229,7 +269,7 @@ public class Form<T> extends JPanel {
             } else if (targetType == String.class) {
                 return stringValue;
             } else if (targetType == java.sql.Timestamp.class) {
-                return java.sql.Timestamp.valueOf(stringValue);
+                return java.sql.Timestamp.valueOf(LocalDate.parse(stringValue).atStartOfDay());
             } else if (targetType == java.util.Date.class) {
                 return java.sql.Date.valueOf(stringValue);
             }
@@ -242,8 +282,7 @@ public class Form<T> extends JPanel {
     }
 
     private boolean shouldIgnoreField(Field field) {
-        return field.getName().equals("serialVersionUID") 
-            || field.isAnnotationPresent(FormIgnore.class);
+        return field.getName().equals("serialVersionUID") || field.isAnnotationPresent(FormIgnore.class);
     }
 
     private String formatLabel(String fieldName) {

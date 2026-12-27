@@ -4,11 +4,14 @@ import inventory.ui.components.button.Button;
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Date;
+import java.util.function.Consumer;
 
 /**
  * Composant tableau générique avec filtres appliqués au clic d'un bouton.
@@ -36,6 +39,7 @@ public class PanelList<T> extends JPanel {
     private final List<TableFilter> filters;
     private final List<JComponent> filterInputs = new ArrayList<>();
     private final List<CustomColumn<T>> customColumns;
+    private Consumer<T> onRowDoubleClick;
 
     private static final SimpleDateFormat DATETIME_FORMAT = new SimpleDateFormat("dd/MM/yyyy HH:mm");
 
@@ -220,6 +224,31 @@ public class PanelList<T> extends JPanel {
                 tableCol.setCellEditor(editor);
             }
         }
+
+        // Listener de double-clic sur une ligne
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e) && onRowDoubleClick != null) {
+                    int viewCol = table.columnAtPoint(e.getPoint());
+                    int modelCol = viewCol >= 0 ? table.convertColumnIndexToModel(viewCol) : -1;
+                    int customColIndex = modelCol - fields.length;
+                    if (customColIndex >= 0 && customColIndex < customColumns.size()
+                            && customColumns.get(customColIndex).isButtonColumn()) {
+                        return;
+                    }
+
+                    int viewRow = table.rowAtPoint(e.getPoint());
+                    if (viewRow >= 0) {
+                        int modelRow = table.convertRowIndexToModel(viewRow);
+                        T item = getItemAtRow(modelRow);
+                        if (item != null) {
+                            onRowDoubleClick.accept(item);
+                        }
+                    }
+                }
+            }
+        });
     }
 
     // ── Données ───────────────────────────────────────────────────────────────
@@ -382,5 +411,10 @@ public class PanelList<T> extends JPanel {
 
     public List<T> getAllData() {
         return new ArrayList<>(allData);
+    }
+
+    /** Définit le listener appelé lors d'un double-clic sur une ligne du tableau. */
+    public void setOnRowDoubleClick(Consumer<T> listener) {
+        this.onRowDoubleClick = listener;
     }
 }
